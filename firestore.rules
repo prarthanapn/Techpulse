@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // USERS COLLECTION
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // ARTICLES COLLECTION
+    match /articles/{articleId} {
+      // anyone can read articles
+      allow read: if true;
+
+      // only admin can create/delete
+      allow create, delete: if request.auth != null &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin";
+
+      // allow authenticated users to update comment count (increment/decrement)
+      allow update: if request.auth != null &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comments']);
+    }
+
+    // COMMENTS COLLECTION
+    match /comments/{commentId} {
+      allow read: if true;
+
+      allow create: if request.auth != null;
+
+      allow update, delete: if request.auth != null &&
+        (
+          request.auth.uid == resource.data.userId ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin"
+        );
+    }
+
+  }
+}
