@@ -16,15 +16,24 @@ export default function CategoryPage({ params }) {
   const resolvedParams = use(params);
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
-  const categoryName = resolvedParams.name.charAt(0).toUpperCase() + resolvedParams.name.slice(1);
-  const categoryInfo = CATEGORY_INFO[resolvedParams.name.toLowerCase()] || {
+  const categorySlug = decodeURIComponent(resolvedParams.name || '').toLowerCase();
+  const slugToCategoryName = {
+    ai: 'AI',
+    startups: 'Startups',
+    gadgets: 'Gadgets',
+    development: 'Development',
+    cybersecurity: 'Cybersecurity'
+  };
+  const categoryName = slugToCategoryName[categorySlug] ||
+    (categorySlug.charAt(0).toUpperCase() + categorySlug.slice(1));
+  const categoryInfo = CATEGORY_INFO[categorySlug] || {
     title: categoryName,
     description: `Articles about ${categoryName}`
   };
 
   useEffect(() => {
     loadArticles();
-  }, [resolvedParams.name]);
+  }, [categorySlug]);
 
   const loadArticles = async () => {
     try {
@@ -71,32 +80,11 @@ export default function CategoryPage({ params }) {
               <p className="text-muted-foreground mb-8">
                 {articles.length} article{articles.length !== 1 ? 's' : ''}
               </p>
-
-              {/* Featured Article */}
-              {articles[0] && (
-                <div className="mb-8">
-                  <ArticleCard article={articles[0]} featured />
-                </div>
-              )}
-
-              {/* Grid of remaining articles */}
-              {articles.length > 1 && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-                  {articles.slice(1, 7).map((article) => (
-                    <ArticleCard key={article.id} article={article} featured />
-                  ))}
-                </div>
-              )}
-
-              {/* List view of older articles */}
-              {articles.length > 7 && (
-                <div className="space-y-3">
-                  <h3 className="text-lg font-semibold text-foreground mb-4">More Articles</h3>
-                  {articles.slice(7).map((article) => (
-                    <ArticleCard key={article.id} article={article} featured={false} />
-                  ))}
-                </div>
-              )}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {articles.map((article) => (
+                  <ArticleCard key={article.id} article={article} featured={false} />
+                ))}
+              </div>
             </>
           )}
         </div>

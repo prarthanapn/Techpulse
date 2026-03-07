@@ -1,10 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { getAllArticles } from '@/lib/firebase/articleService';
 import ArticleCard from '@/components/ArticleCard';
-import CategoryBadge from '@/components/CategoryBadge';
 
 const CATEGORIES = [
   { name: 'AI', description: 'Artificial Intelligence, Machine Learning, and Deep Learning' },
@@ -112,33 +110,11 @@ export default function CategoriesPage() {
                 </p>
               </div>
             ) : (
-              <>
-                {/* Featured Article */}
-                {filteredArticles[0] && (
-                  <div className="mb-8">
-                    <ArticleCard article={filteredArticles[0]} featured />
-                  </div>
-                )}
-
-                {/* Grid of remaining articles */}
-                {filteredArticles.length > 1 && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-                    {filteredArticles.slice(1, 7).map((article) => (
-                      <ArticleCard key={article.id} article={article} featured />
-                    ))}
-                  </div>
-                )}
-
-                {/* List view of older articles */}
-                {filteredArticles.length > 7 && (
-                  <div className="space-y-3">
-                    <h3 className="text-lg font-semibold text-foreground mb-4">More Articles</h3>
-                    {filteredArticles.slice(7).map((article) => (
-                      <ArticleCard key={article.id} article={article} featured={false} />
-                    ))}
-                  </div>
-                )}
-              </>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredArticles.map((article) => (
+                  <ArticleCard key={article.id} article={article} featured={false} />
+                ))}
+              </div>
             )}
           </div>
         </div>

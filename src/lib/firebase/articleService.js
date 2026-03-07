@@ -230,17 +230,20 @@ export const isArticleLikedByUser = async (articleId, userId) => {
 export const getArticlesByCategory = async (category) => {
   try {
     const articlesCollection = collection(db, 'articles');
-    const q = query(
-      articlesCollection,
-      where('category', '==', category),
-      orderBy('createdAt', 'desc')
-    );
+    // Avoid requiring a composite index (category + createdAt) by sorting client-side.
+    const q = query(articlesCollection, where('category', '==', category));
     const snapshot = await getDocs(q);
-    
-    return snapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    }));
+
+    return snapshot.docs
+      .map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }))
+      .sort((a, b) => {
+        const aDate = a.createdAt?.toDate?.() || new Date(a.createdAt || 0);
+        const bDate = b.createdAt?.toDate?.() || new Date(b.createdAt || 0);
+        return bDate - aDate;
+      });
   } catch (error) {
     console.error('Error fetching articles by category:', error);
     return [];
