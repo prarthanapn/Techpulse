@@ -28,12 +28,11 @@ export default function ArticlePage({ params }) {
   const [article, setArticle] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [user, setUser] = useState(null);
   const [commentRefresh, setCommentRefresh] = useState(0);
+  const [commentCount, setCommentCount] = useState(0);
 
   useEffect(() => {
     loadArticle();
-    getCurrentUser().then(setUser);
   }, [resolvedParams.slug]);
 
   const loadArticle = async () => {
@@ -47,6 +46,7 @@ export default function ArticlePage({ params }) {
       }
 
       setArticle(data);
+      setCommentCount(data.comments || 0);
 
       // Increment view count
       const currentUser = await getCurrentUser();
@@ -98,8 +98,17 @@ export default function ArticlePage({ params }) {
     'en-US',
     { year: 'numeric', month: 'long', day: 'numeric' }
   );
+  const categoryName = article.category || 'General';
 
   const articleUrl = typeof window !== 'undefined' ? window.location.href : '';
+  const handleCommentAdded = () => {
+    setCommentRefresh(prev => prev + 1);
+    setCommentCount((prev) => prev + 1);
+  };
+  const handleCommentDeleted = () => {
+    setCommentRefresh(prev => prev + 1);
+    setCommentCount((prev) => Math.max(0, prev - 1));
+  };
 
   return (
     <article className="min-h-screen">
@@ -112,10 +121,10 @@ export default function ArticlePage({ params }) {
             </Link>
             <span>/</span>
             <Link
-              href={`/category/${article.category.toLowerCase()}`}
+              href={`/category/${encodeURIComponent(categoryName.toLowerCase())}`}
               className="hover:text-primary transition-colors"
             >
-              {article.category}
+              {categoryName}
             </Link>
           </nav>
 
@@ -124,18 +133,18 @@ export default function ArticlePage({ params }) {
           </h1>
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-6">
-            <CategoryBadge category={article.category} />
+            <CategoryBadge category={categoryName} />
             <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
               <span>{article.author}</span>
-              <span>•</span>
+              <span>|</span>
               <span>{formattedDate}</span>
-              <span>•</span>
+              <span>|</span>
               <span>{article.views || 0} views</span>
             </div>
           </div>
 
           {/* Actions */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 pt-2">
+          <div className="flex items-center gap-3 pt-2 flex-wrap">
             <LikeButton articleId={article.id} initialLikes={article.likes || 0} />
             <div className="h-6 w-0.5 bg-border hidden sm:block"></div>
             <ShareButtons
@@ -186,52 +195,28 @@ export default function ArticlePage({ params }) {
           </div>
         </div>
 
-        {/* About Author */}
-        <div className="bg-secondary border border-border rounded-lg p-6 mb-12">
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-lg flex-shrink-0">
-              {article.author?.charAt(0) || 'A'}
-            </div>
-            <div>
-              <h3 className="font-semibold text-foreground mb-1">{article.author}</h3>
-              <p className="text-sm text-muted-foreground">
-                Tech writer and journalist covering latest trends in technology, innovation, and digital transformation.
-              </p>
-            </div>
-          </div>
-        </div>
-
         {/* Comments Section */}
         <div className="border-t border-border pt-12">
           <h2 className="text-2xl font-bold text-foreground mb-8">
-            Comments ({article.comments || 0})
+            Comments ({commentCount})
           </h2>
 
           <div className="space-y-8">
             <CommentForm
               articleId={article.id}
-              onCommentAdded={() => setCommentRefresh(prev => prev + 1)}
+              onCommentAdded={handleCommentAdded}
             />
 
             <CommentList
               articleId={article.id}
               refreshTrigger={commentRefresh}
+              onCommentDeleted={handleCommentDeleted}
             />
           </div>
         </div>
       </div>
 
-      {/* Related Articles Section */}
-      <section className="bg-secondary border-t border-border py-12 sm:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-foreground mb-8">
-            More in {article.category}
-          </h2>
-          <p className="text-muted-foreground">
-            More articles in this category coming soon...
-          </p>
-        </div>
-      </section>
     </article>
   );
 }
+

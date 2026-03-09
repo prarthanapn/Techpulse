@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useTheme } from 'next-themes';
@@ -58,6 +58,7 @@ export default function Header() {
   const { theme, setTheme } = useTheme();
   const router = useRouter();
   const pathname = usePathname();
+  const userMenuRef = useRef(null);
 
   useEffect(() => {
     setMounted(true);
@@ -71,6 +72,33 @@ export default function Header() {
       }
     });
     return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    setShowUserMenu(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      if (!userMenuRef.current) return;
+      if (!userMenuRef.current.contains(event.target)) {
+        setShowUserMenu(false);
+      }
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        setShowUserMenu(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleEscape);
+
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleEscape);
+    };
   }, []);
 
   const handleSearch = (e) => {
@@ -161,9 +189,11 @@ export default function Header() {
             )}
 
             {user ? (
-              <div className="relative">
+              <div className="relative" ref={userMenuRef}>
                 <button
                   onClick={() => setShowUserMenu(!showUserMenu)}
+                  aria-expanded={showUserMenu}
+                  aria-haspopup="menu"
                   className="flex items-center gap-2 px-2 py-1.5 rounded-xl border border-border bg-card/70 hover:bg-secondary transition-colors"
                 >
                   <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-accent text-primary-foreground text-xs font-semibold grid place-items-center">

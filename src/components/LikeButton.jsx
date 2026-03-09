@@ -54,7 +54,7 @@ export default function LikeButton({ articleId, initialLikes = 0, onLikeChange }
       <button
         onClick={handleLike}
         disabled={loading}
-        className={`flex items-center gap-2.5 px-4 py-2.5 rounded-lg font-semibold transition-all duration-200 border ${
+        className={`inline-flex h-11 items-center gap-2.5 px-4 rounded-lg font-semibold transition-all duration-200 border ${
           isLiked
             ? 'bg-primary/15 text-primary border-primary/40 hover:bg-primary/25 hover:border-primary/50'
             : 'border-border/50 text-muted-foreground hover:text-foreground hover:bg-secondary/50 hover:border-border'

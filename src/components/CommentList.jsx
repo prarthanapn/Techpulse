@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { getComments } from '@/lib/firebase/commentService';
 import CommentItem from './CommentItem';
 
-export default function CommentList({ articleId, refreshTrigger }) {
+export default function CommentList({ articleId, refreshTrigger, onCommentDeleted }) {
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -51,7 +51,11 @@ export default function CommentList({ articleId, refreshTrigger }) {
         <CommentItem
           key={comment.id}
           comment={comment}
-          onCommentDeleted={loadComments}
+          onCommentDeleted={() => {
+            loadComments();
+            onCommentDeleted?.();
+          }}
+          onCommentUpdated={loadComments}
         />
       ))}
     </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { deleteComment } from '@/lib/firebase/commentService';
+import { deleteComment, updateComment } from '@/lib/firebase/commentService';
 import { getCurrentUser, isAdmin } from '@/lib/firebase/authService';
 import ConfirmDialog from '@/components/ConfirmDialog';
 
@@ -11,12 +11,16 @@ const DeleteIcon = () => (
   </svg>
 );
 
-export default function CommentItem({ comment, onCommentDeleted }) {
+export default function CommentItem({ comment, onCommentDeleted, onCommentUpdated }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [userIsAdmin, setUserIsAdmin] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [isEditing, setIsEditing] = useState(false);
+  const [editText, setEditText] = useState(comment.text || '');
+  const [isSaving, setIsSaving] = useState(false);
+  const [avatarLoadError, setAvatarLoadError] = useState(false);
 
   useEffect(() => {
     const loadUser = async () => {
@@ -29,6 +33,10 @@ export default function CommentItem({ comment, onCommentDeleted }) {
     };
     loadUser();
   }, []);
+
+  useEffect(() => {
+    setAvatarLoadError(false);
+  }, [comment.userAvatar]);
 
   const handleDelete = async () => {
     setErrorMessage('');
@@ -48,44 +56,127 @@ export default function CommentItem({ comment, onCommentDeleted }) {
   const canDelete = currentUser && (
     currentUser.uid === comment.userId || userIsAdmin
   );
+  const canEdit = currentUser && currentUser.uid === comment.userId;
+
+  const handleSaveEdit = async () => {
+    const nextText = editText.trim();
+    if (!nextText) {
+      setErrorMessage('Comment cannot be empty.');
+      return;
+    }
+    if (nextText === comment.text) {
+      setIsEditing(false);
+      return;
+    }
+
+    setErrorMessage('');
+    setIsSaving(true);
+    try {
+      await updateComment(comment.id, nextText);
+      setIsEditing(false);
+      onCommentUpdated?.();
+    } catch (error) {
+      console.error('Error updating comment:', error);
+      setErrorMessage('Failed to update comment. Please try again.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const formattedDate = new Date(comment.createdAt?.toDate?.() || comment.createdAt).toLocaleDateString(
     'en-US',
     { year: 'numeric', month: 'short', day: 'numeric' }
   );
 
+  const isEdited = !!comment.updatedAt;
+  const avatarInitial = comment.userName?.trim()?.charAt(0)?.toUpperCase() || 'A';
+  const hasAvatarUrl =
+    typeof comment.userAvatar === 'string' &&
+    comment.userAvatar.trim().length > 0 &&
+    !avatarLoadError;
+
   return (
     <div className="p-4 rounded-lg bg-secondary border border-border">
       <div className="flex items-start justify-between mb-2">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-full bg-muted overflow-hidden flex items-center justify-center text-xs font-semibold text-foreground">
-            {comment.userAvatar ? (
+            {hasAvatarUrl ? (
               <img
                 src={comment.userAvatar}
                 alt={`${comment.userName} avatar`}
                 className="w-full h-full object-cover"
+                onError={() => setAvatarLoadError(true)}
               />
             ) : (
-              <span>{comment.userName?.charAt(0)?.toUpperCase() || 'A'}</span>
+              <span>{avatarInitial}</span>
             )}
           </div>
           <div>
             <p className="font-semibold text-foreground text-sm">{comment.userName}</p>
-            <p className="text-xs text-muted-foreground">{formattedDate}</p>
+            <p className="text-xs text-muted-foreground">
+              {formattedDate} {isEdited ? '• edited' : ''}
+            </p>
           </div>
         </div>
-        {canDelete && (
-          <button
-            onClick={() => setShowDeleteConfirm(true)}
-            disabled={isDeleting}
-            className="p-1.5 hover:bg-muted rounded transition-colors disabled:opacity-50"
-            title="Delete comment"
-          >
-            <DeleteIcon />
-          </button>
-        )}
+        <div className="flex items-center gap-1">
+          {canEdit && !isEditing && (
+            <button
+              onClick={() => {
+                setEditText(comment.text || '');
+                setErrorMessage('');
+                setIsEditing(true);
+              }}
+              className="px-2 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded transition-colors"
+              title="Edit comment"
+            >
+              Edit
+            </button>
+          )}
+          {canDelete && (
+            <button
+              onClick={() => setShowDeleteConfirm(true)}
+              disabled={isDeleting}
+              className="p-1.5 hover:bg-muted rounded transition-colors disabled:opacity-50"
+              title="Delete comment"
+            >
+              <DeleteIcon />
+            </button>
+          )}
+        </div>
       </div>
-      <p className="text-sm text-foreground leading-relaxed">{comment.text}</p>
+      {isEditing ? (
+        <div className="space-y-2">
+          <textarea
+            value={editText}
+            onChange={(e) => setEditText(e.target.value)}
+            className="w-full px-3 py-2 rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary resize-none text-sm"
+            rows={3}
+          />
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setIsEditing(false);
+                setEditText(comment.text || '');
+                setErrorMessage('');
+              }}
+              className="px-3 py-1.5 rounded-lg border border-border text-sm text-foreground hover:bg-muted transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveEdit}
+              disabled={isSaving || !editText.trim()}
+              className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 disabled:opacity-50 transition-opacity"
+            >
+              {isSaving ? 'Saving...' : 'Save'}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">{comment.text}</p>
+      )}
       {errorMessage && (
         <p className="mt-2 text-xs text-destructive">{errorMessage}</p>
       )}

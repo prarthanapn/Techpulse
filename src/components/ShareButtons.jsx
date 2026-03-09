@@ -48,7 +48,7 @@ export default function ShareButtons({ title, url, excerpt }) {
         href={whatsappLink}
         target="_blank"
         rel="noopener noreferrer"
-        className="p-2.5 rounded-lg border border-border/50 hover:border-green-500/50 hover:bg-green-50 dark:hover:bg-green-950/20 text-muted-foreground hover:text-green-600 transition-all duration-200 hover:shadow-sm"
+        className="inline-flex w-11 h-11 items-center justify-center rounded-lg border border-border/50 hover:border-green-500/50 hover:bg-green-50 dark:hover:bg-green-950/20 text-muted-foreground hover:text-green-600 transition-all duration-200 hover:shadow-sm"
         title="Share on WhatsApp"
       >
         <WhatsappIcon />
@@ -59,7 +59,7 @@ export default function ShareButtons({ title, url, excerpt }) {
         href={twitterLink}
         target="_blank"
         rel="noopener noreferrer"
-        className="p-2.5 rounded-lg border border-border/50 hover:border-blue-400/50 hover:bg-blue-50 dark:hover:bg-blue-950/20 text-muted-foreground hover:text-blue-500 transition-all duration-200 hover:shadow-sm"
+        className="inline-flex w-11 h-11 items-center justify-center rounded-lg border border-border/50 hover:border-blue-400/50 hover:bg-blue-50 dark:hover:bg-blue-950/20 text-muted-foreground hover:text-blue-500 transition-all duration-200 hover:shadow-sm"
         title="Share on Twitter"
       >
         <TwitterIcon />
@@ -68,7 +68,7 @@ export default function ShareButtons({ title, url, excerpt }) {
       {/* Copy Link */}
       <button
         onClick={handleCopyLink}
-        className="p-2.5 rounded-lg border border-border/50 hover:border-primary/50 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all duration-200 hover:shadow-sm relative group"
+        className="inline-flex w-11 h-11 items-center justify-center rounded-lg border border-border/50 hover:border-primary/50 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all duration-200 hover:shadow-sm relative group"
         title="Copy link"
       >
         {copied ? <CheckIcon /> : <LinkIcon />}

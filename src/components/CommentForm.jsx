@@ -40,6 +40,15 @@ export default function CommentForm({ articleId, onCommentAdded }) {
     }
   };
 
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (!loading && text.trim()) {
+        handleSubmit(e);
+      }
+    }
+  };
+
   if (!user) {
     return (
       <div className="p-4 rounded-lg bg-secondary border border-border text-center text-sm text-muted-foreground">
@@ -53,17 +62,20 @@ export default function CommentForm({ articleId, onCommentAdded }) {
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
+        onKeyDown={handleKeyDown}
         placeholder="Share your thoughts..."
         className="w-full px-4 py-3 rounded-lg border border-border bg-secondary focus:outline-none focus:ring-2 focus:ring-primary resize-none"
         rows={4}
       />
-      <button
-        type="submit"
-        disabled={loading || !text.trim()}
-        className="px-4 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:opacity-90 disabled:opacity-50 transition-opacity"
-      >
-        {loading ? 'Posting...' : 'Post Comment'}
-      </button>
+      <div className="flex items-center justify-end gap-3">
+        <button
+          type="submit"
+          disabled={loading || !text.trim()}
+          className="px-4 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:opacity-90 disabled:opacity-50 transition-opacity"
+        >
+          {loading ? 'Posting...' : 'Post Comment'}
+        </button>
+      </div>
       {errorMessage && (
         <p className="text-sm text-destructive">{errorMessage}</p>
       )}

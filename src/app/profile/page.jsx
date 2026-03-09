@@ -20,6 +20,7 @@ export default function ProfilePage() {
   const [avatarFile, setAvatarFile] = useState(null);
   const [avatarPreview, setAvatarPreview] = useState('');
   const [removeAvatar, setRemoveAvatar] = useState(false);
+  const [avatarLoadError, setAvatarLoadError] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -77,6 +78,7 @@ export default function ProfilePage() {
   const clearSelectedAvatar = () => {
     setAvatarFile(null);
     setAvatarPreview('');
+    setAvatarLoadError(false);
   };
 
   const handleSubmit = async (e) => {
@@ -171,7 +173,12 @@ export default function ProfilePage() {
     user.email ||
     'U'
   ).charAt(0).toUpperCase();
-  const currentAvatarUrl = userData?.avatar || user.photoURL || '';
+  const hasStoredAvatar =
+    userData && Object.prototype.hasOwnProperty.call(userData, 'avatar');
+  const currentAvatarUrl = hasStoredAvatar
+    ? (userData?.avatar || '')
+    : (user.photoURL || '');
+  const showCurrentAvatarImage = !removeAvatar && !!currentAvatarUrl && !avatarLoadError;
 
   return (
     <div className="min-h-screen bg-background">
@@ -204,11 +211,12 @@ export default function ProfilePage() {
                       alt="Avatar preview"
                       className="w-full h-full object-cover"
                     />
-                  ) : !removeAvatar && currentAvatarUrl ? (
+                  ) : showCurrentAvatarImage ? (
                     <img
                       src={currentAvatarUrl}
                       alt="Current avatar"
                       className="w-full h-full object-cover"
+                      onError={() => setAvatarLoadError(true)}
                     />
                   ) : (
                     avatarInitial
@@ -221,7 +229,10 @@ export default function ProfilePage() {
                   <input
                     type="file"
                     accept="image/*"
-                    onChange={handleAvatarChange}
+                    onChange={(e) => {
+                      setAvatarLoadError(false);
+                      handleAvatarChange(e);
+                    }}
                     className="hidden"
                   />
                 </label>
@@ -243,7 +254,10 @@ export default function ProfilePage() {
                   {currentAvatarUrl && !avatarPreview && (
                     <button
                       type="button"
-                      onClick={() => setRemoveAvatar((prev) => !prev)}
+                      onClick={() => {
+                        setAvatarLoadError(false);
+                        setRemoveAvatar((prev) => !prev);
+                      }}
                       className="px-3 py-1.5 rounded-lg border border-border text-sm text-foreground hover:bg-secondary transition-colors"
                     >
                       {removeAvatar ? 'Keep current avatar' : 'Remove current avatar'}

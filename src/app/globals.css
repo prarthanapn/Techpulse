@@ -131,6 +131,7 @@
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 88px;
   }
 
   body {
@@ -145,6 +146,11 @@
       radial-gradient(circle at 92% 2%, rgba(6, 182, 212, 0.14), transparent 30%);
   }
 
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+    color: var(--foreground);
+  }
+
   h1,
   h2,
   h3,
@@ -157,6 +163,27 @@
 
   a {
     @apply text-primary transition-colors;
+  }
+
+  a,
+  button,
+  input,
+  textarea,
+  select {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--accent) 78%, white);
+    outline-offset: 2px;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
   }
 }
 
@@ -406,6 +433,7 @@
     border-top: 1px solid var(--border);
     background: color-mix(in srgb, var(--card) 84%, transparent);
     backdrop-filter: blur(18px);
+    box-shadow: 0 -12px 24px rgba(2, 6, 23, 0.18);
     padding: 0.5rem 0.75rem calc(0.55rem + env(safe-area-inset-bottom));
   }
 
@@ -418,6 +446,11 @@
   }
 
   .bottom-nav-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
     border-radius: 10px;
     padding: 0.4rem 0.15rem;
     color: var(--muted-foreground);
@@ -430,6 +463,7 @@
   .bottom-nav-link.active {
     color: var(--foreground);
     background: color-mix(in srgb, var(--secondary) 82%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
   }
 
   .bottom-nav-link svg {
@@ -470,6 +504,36 @@
 
   .news-grid > :last-child {
     grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (min-width: 821px) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--accent) 35%, var(--border)) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--accent) 30%, var(--border));
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
   }
 }
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getAllArticles } from '@/lib/firebase/articleService';
 import ArticleCard from '@/components/ArticleCard';
 
@@ -16,6 +16,7 @@ export default function CategoriesPage() {
   const [articles, setArticles] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [loading, setLoading] = useState(true);
+  const resultsRef = useRef(null);
 
   useEffect(() => {
     loadArticles();
@@ -37,6 +38,15 @@ export default function CategoriesPage() {
     ? articles.filter(a => a.category === selectedCategory)
     : articles;
 
+  const handleCategorySelect = (category) => {
+    setSelectedCategory(category);
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      requestAnimationFrame(() => {
+        resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  };
+
   return (
     <div className="min-h-screen">
       {/* Header */}
@@ -56,7 +66,7 @@ export default function CategoriesPage() {
           {/* Category Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-12">
             <button
-              onClick={() => setSelectedCategory(null)}
+              onClick={() => handleCategorySelect(null)}
               className={`p-6 rounded-lg border-2 transition-all text-center ${
                 selectedCategory === null
                   ? 'border-primary bg-primary/10'
@@ -74,7 +84,7 @@ export default function CategoriesPage() {
               return (
                 <button
                   key={category.name}
-                  onClick={() => setSelectedCategory(category.name)}
+                  onClick={() => handleCategorySelect(category.name)}
                   className={`p-6 rounded-lg border-2 transition-all text-left ${
                     selectedCategory === category.name
                       ? 'border-primary bg-primary/10'
@@ -92,7 +102,7 @@ export default function CategoriesPage() {
           </div>
 
           {/* Articles */}
-          <div>
+          <div ref={resultsRef}>
             <h2 className="text-2xl font-bold text-foreground mb-8">
               {selectedCategory ? `${selectedCategory} Articles` : 'All Articles'}
             </h2>

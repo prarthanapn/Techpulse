@@ -170,6 +170,13 @@ export default function HomePage() {
                   <div key={i} className="surface-card animate-pulse h-36" />
                 ))}
               </>
+            ) : !loading && allArticles.length === 0 ? (
+              <div className="panel-card p-8 text-center">
+                <h2 className="text-xl font-semibold text-foreground mb-2">No news yet</h2>
+                <p className="text-sm text-muted-foreground">
+                  Articles will appear here once they are published.
+                </p>
+              </div>
             ) : (
               <>
                 {heroArticle && (

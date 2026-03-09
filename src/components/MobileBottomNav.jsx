@@ -47,16 +47,20 @@ export default function MobileBottomNav() {
   return (
     <div className="bottom-news-nav md:hidden">
       <div className="bottom-nav-inner">
-        {items.map((item) => (
+        {items.map((item) => {
+          const isActive = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+          return (
           <Link
             key={item.href}
             href={item.href}
-            className={`bottom-nav-link ${pathname === item.href ? 'active' : ''}`}
+            className={`bottom-nav-link ${isActive ? 'active' : ''}`}
+            aria-current={isActive ? 'page' : undefined}
           >
             {item.icon}
             {item.label}
           </Link>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
