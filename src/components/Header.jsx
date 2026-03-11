@@ -158,7 +158,7 @@ export default function Header() {
             <form onSubmit={handleSearch} className="relative hidden md:block">
               <input
                 type="search"
-                placeholder="Search headlines..."
+                placeholder="Search articles..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="input-glow rounded-xl pl-4 pr-10 py-2 w-48 lg:w-60 text-sm"

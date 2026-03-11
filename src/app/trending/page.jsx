@@ -58,7 +58,7 @@ export default function TrendingPage() {
             Trending Now
           </h1>
           <p className="text-muted-foreground text-lg">
-            The most popular tech stories right now
+            The most popular tech articles right now
           </p>
         </div>
       </section>

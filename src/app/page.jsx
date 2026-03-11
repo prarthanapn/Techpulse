@@ -112,7 +112,7 @@ export default function HomePage() {
   }, [allArticles]);
   const tickerItems = breakingArticles.length
     ? breakingArticles.map((article) => article.title).join(' | ')
-    : 'TechPulse monitors AI, startups, cybersecurity, cloud, and gadgets in real time';
+    : 'TechPulse shares tech-related articles edited in-house across AI, startups, cybersecurity, cloud, and gadgets';
   const isHeroToday = heroArticle ? isToday(heroArticle.createdAt) : false;
 
   if (error) {
@@ -172,7 +172,7 @@ export default function HomePage() {
               </>
             ) : !loading && allArticles.length === 0 ? (
               <div className="panel-card p-8 text-center">
-                <h2 className="text-xl font-semibold text-foreground mb-2">No news yet</h2>
+                <h2 className="text-xl font-semibold text-foreground mb-2">No articles yet</h2>
                 <p className="text-sm text-muted-foreground">
                   Articles will appear here once they are published.
                 </p>
@@ -210,7 +210,7 @@ export default function HomePage() {
                 )}
 
                 <section className="space-y-3">
-                  <p className="section-label">Latest News</p>
+                  <p className="section-label">Latest Articles</p>
                   {latestFeed.map((article, index) => (
                     <Link key={article.id} href={`/article/${article.slug}`} className="block group">
                       <article
@@ -251,7 +251,7 @@ export default function HomePage() {
 
                 {trendingFeed.length > 0 && (
                   <section className="space-y-3">
-                    <p className="section-label">Trending News</p>
+                    <p className="section-label">Trending Articles</p>
                     {trendingFeed.map((article, index) => (
                       <Link key={article.id} href={`/article/${article.slug}`} className="block group">
                         <article
@@ -293,7 +293,7 @@ export default function HomePage() {
 
                 {otherNewsFeed.length > 0 && (
                   <section className="space-y-3">
-                    <p className="section-label">Other News</p>
+                    <p className="section-label">More Articles</p>
                     {otherNewsFeed.map((article, index) => (
                       <Link key={article.id} href={`/article/${article.slug}`} className="block group">
                         <article

@@ -11,9 +11,9 @@ import MobileBottomNav from "@/components/MobileBottomNav"
 
 // Metadata (JS version – no TypeScript)
 export const metadata = {
-  title: "TechPulse - Tech News Platform",
+  title: "TechPulse - Tech Articles Platform",
   description:
-    "TechPulse delivers smart, high-tech coverage on AI, startups, gadgets, development, and cybersecurity.",
+    "TechPulse shares tech-related articles edited by Prarthana PN across AI, startups, gadgets, development, and cybersecurity.",
   generator: "v0.app",
   icons: {
     icon: "/logo_black.png",

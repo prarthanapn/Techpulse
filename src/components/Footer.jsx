@@ -35,7 +35,7 @@ export default function Footer() {
               <span className="font-bold text-xl tracking-tight">TechPulse</span>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">
-              Real-time intelligence across AI, startups, gadgets, and the future of software.
+              Tech-related articles edited by Prarthana PN across AI, startups, gadgets, and software.
             </p>
           </div>
 

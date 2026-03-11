@@ -6,7 +6,7 @@ import { getArticlesByCategory } from '@/lib/firebase/articleService';
 
 const CATEGORY_INFO = {
   ai: { title: 'AI & Machine Learning', description: 'Latest in artificial intelligence and machine learning' },
-  startups: { title: 'Startups', description: 'News and updates from the startup ecosystem' },
+  startups: { title: 'Startups', description: 'Updates from the startup ecosystem' },
   gadgets: { title: 'Gadgets', description: 'Latest gadgets and consumer technology' },
   development: { title: 'Development', description: 'Software development, frameworks, and tools' },
   cybersecurity: { title: 'Cybersecurity', description: 'Security threats, vulnerabilities, and best practices' }

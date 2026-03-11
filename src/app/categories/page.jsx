@@ -6,10 +6,10 @@ import ArticleCard from '@/components/ArticleCard';
 
 const CATEGORIES = [
   { name: 'AI', description: 'Artificial Intelligence, Machine Learning, and Deep Learning' },
-  { name: 'Startups', description: 'Emerging startups and entrepreneurship news' },
+  { name: 'Startups', description: 'Emerging startups and entrepreneurship updates' },
   { name: 'Gadgets', description: 'Latest gadgets, devices, and consumer tech' },
   { name: 'Development', description: 'Software development, frameworks, and tools' },
-  { name: 'Cybersecurity', description: 'Security news, threats, and best practices' }
+  { name: 'Cybersecurity', description: 'Security updates, threats, and best practices' }
 ];
 
 export default function CategoriesPage() {
@@ -56,7 +56,7 @@ export default function CategoriesPage() {
             Browse Categories
           </h1>
           <p className="text-muted-foreground text-lg">
-            Explore tech news by topic
+            Explore tech articles by topic
           </p>
         </div>
       </section>
